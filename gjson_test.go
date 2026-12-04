@@ -287,6 +287,20 @@ func TestBasic(t *testing.T) {
 	}
 }
 
+func TestGetTopLevelString(t *testing.T) {
+	assert(t, !Get(`"[1,2,3]"`, "1").Exists())
+	assert(t, !Get(`"[1,2,3]"`, "#").Exists())
+	assert(t, !Get(`"[[[["`, "0").Exists())
+	assert(t, !Get(`"[0"`, "0").Exists())
+	assert(t, !Get(`"a[0]b"`, "0").Exists())
+	assert(t, !Get(`"{\"a\":1}"`, "a").Exists())
+	assert(t, !Get(`"\\"[1]\""`, "1").Exists())
+	assert(t, Get(`"hello"`, "0").String() == "")
+	assert(t, Get(`{"a":[1,2,3]}`, "a.1").String() == "2")
+	assert(t, Get(`[1,2,3]`, "1").String() == "2")
+	assert(t, Get(` " [1,2,3] " `, "1").String() == "")
+}
+
 func TestIsArrayIsObject(t *testing.T) {
 	mtok := get(basicJSON, "loggy")
 	assert(t, mtok.IsObject())
